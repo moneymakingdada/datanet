@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #ea4a0c;
+  --color-brand-dark: #c23b06;
+  --color-ink: #14110f;
+  --color-sand: #f6f3f0;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-white text-ink antialiased; }
+h1, h2, h3 { letter-spacing: -0.03em; }
+section[id] { scroll-margin-top: 5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Cart Morph */
+@keyframes mxin { from { opacity: 0; translate: 0 14px; scale: 0.94; filter: blur(4px); } }
+@keyframes mxfloat { 50% { translate: 0 -6px; } }
+@keyframes mxburst {
+  from { transform: translate(0, 0) scale(0.35); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) rotate(160deg); opacity: 0; }
+}

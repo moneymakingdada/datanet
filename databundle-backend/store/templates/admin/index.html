@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard | Datanetgh{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if cards %}
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {% for card in cards %}
+                <div class="border border-base-200 rounded-default p-4 dark:border-base-800">
+                    <p class="text-sm">{{ card.title }}</p>
+                    <p class="text-2xl font-semibold text-font-important-light dark:text-font-important-dark">{{ card.value }}</p>
+                    {% if card.url %}<a class="text-sm text-primary-600" href="{{ card.url }}">{{ card.note }}</a>
+                    {% else %}<p class="text-sm">{{ card.note }}</p>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Use the menu to get started.</p>
+    {% endif %}
+{% endblock %}
