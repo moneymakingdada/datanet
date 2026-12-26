@@ -2,6 +2,6 @@ Django>=5.2,<6.2
 djangorestframework>=3.16
 django-cors-headers>=4.4
 django-environ>=0.11
-django-unfold>=0.50 
+django-unfold>=0.113
 requests>=2.32
 psycopg[binary]>=3.2

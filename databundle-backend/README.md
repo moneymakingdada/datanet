@@ -55,6 +55,14 @@ Get a token with `POST /api/admin/login/` `{"username", "password"}` (staff only
 The customer redirected back to `PAYSTACK_CALLBACK_URL` gets `?reference=...`; call the verify
 endpoint with it.
 
+## SMS alerts (Arkesel)
+You get an SMS when an order is paid, or when a payment needs review.
+1. Copy your API key from the Arkesel dashboard and make sure you have SMS credit.
+2. Add `ARKESEL_API_KEY`, `ARKESEL_SENDER_ID` and `ADMIN_SMS_PHONES` to `.env`.
+3. Restart the server, then run `python manage.py test_sms`.
+
+A failed SMS is logged and does not affect the order.
+
 ## Delivering the data
 **Paystack only collects the money. Nothing here sends data to a phone yet.**
 By default a paid order waits as "Paid, awaiting delivery": you send the bundle, then mark it

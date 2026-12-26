@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from ..models import Order
-from . import fulfilment, paystack
+from . import fulfilment, paystack, sms
 
 logger = logging.getLogger(__name__)
 UNPAID = (Order.Status.PENDING, Order.Status.FAILED)
@@ -44,6 +44,9 @@ def confirm_payment(reference):
     # Only the request that flipped the order to paid gets here: no double delivery.
     if newly_paid:
         deliver(order)
+    # Once per order: only when this call moved it out of unpaid with money received.
+    if order.status not in UNPAID:
+        sms.notify_admin(order)
     return order
 
 

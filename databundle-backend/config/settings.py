@@ -83,6 +83,10 @@ PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY", default="")
 PAYSTACK_WEBHOOK_SECRET = env("PAYSTACK_WEBHOOK_SECRET", default="")
 PAYSTACK_CALLBACK_URL = env("PAYSTACK_CALLBACK_URL", default="")
 PLACEHOLDER_EMAIL_DOMAIN = env("PLACEHOLDER_EMAIL_DOMAIN", default="example.com")
+ARKESEL_API_KEY = env("ARKESEL_API_KEY", default="")
+ARKESEL_SENDER_ID = env("ARKESEL_SENDER_ID", default="Datanetgh")  # 11 characters at most
+ARKESEL_SANDBOX = env.bool("ARKESEL_SANDBOX", default=False)
+ADMIN_SMS_PHONES = env.list("ADMIN_SMS_PHONES", default=[])
 FULFILMENT_BACKEND = env("FULFILMENT_BACKEND", default="store.services.fulfilment.ManualBackend")
 
 if not DEBUG:

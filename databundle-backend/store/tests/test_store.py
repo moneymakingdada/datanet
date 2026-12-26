@@ -20,7 +20,8 @@ def success(amount=1250, currency="GHS"):
     return {"status": "success", "amount": amount, "currency": currency}
 
 
-@override_settings(PAYSTACK_SECRET_KEY="sk_test_k", PAYSTACK_WEBHOOK_SECRET="whsec_s")
+@override_settings(PAYSTACK_SECRET_KEY="sk_test_k", PAYSTACK_WEBHOOK_SECRET="whsec_s",
+                   ARKESEL_API_KEY="", ADMIN_SMS_PHONES=[])  # tests must never send real SMS
 class StoreTests(APITestCase):
     def setUp(self):
         cache.clear()
@@ -131,3 +132,25 @@ class StoreTests(APITestCase):
                      "/admin/auth/group/add/", "/admin/authtoken/tokenproxy/add/",
                      f"/admin/store/order/{order.pk}/change/"):
             self.assertEqual(self.client.get(path).status_code, 200, path)
+
+    @override_settings(ARKESEL_API_KEY="k", ADMIN_SMS_PHONES=["0241112222"], ARKESEL_SANDBOX=False)
+    def test_admin_gets_one_sms_per_paid_order(self):
+        order = self.order()
+        with patch("store.services.sms.requests.post") as post:
+            post.return_value.ok = True
+            post.return_value.json.return_value = {"status": "success"}
+            self.webhook(order)
+            self.webhook(order)
+        post.assert_called_once()
+        sent = post.call_args.kwargs["json"]
+        self.assertEqual(sent["recipients"], ["233241112222"])
+        self.assertIn(order.reference, sent["message"])
+
+    @override_settings(ARKESEL_API_KEY="k", ADMIN_SMS_PHONES=["0241112222"])
+    def test_sms_failure_does_not_affect_order(self):
+        order = self.order()
+        with patch("store.services.sms.requests.post", side_effect=OSError), \
+                self.assertLogs("store.services.sms", "ERROR"):
+            self.assertEqual(self.webhook(order).status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, "paid")
