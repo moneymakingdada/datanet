@@ -1,10 +1,10 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.models import Group, User
 from rest_framework.authtoken.admin import TokenAdmin
 from rest_framework.authtoken.models import TokenProxy
 from unfold.admin import ModelAdmin
-from unfold.decorators import display
+from unfold.decorators import action, display
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from .models import Bundle, Network, Order
@@ -37,6 +37,15 @@ class OrderAdmin(ModelAdmin):
     readonly_fields = ["reference", "bundle", "description", "amount", "cost", "phone", "email",
                        "status", "created_at", "paid_at", "delivered_at"]
     actions = ["mark_delivered", "mark_refunded"]
+    actions_submit_line = ["deliver_this_order"]  # button at the bottom of an order's page
+
+    @action(description="Mark as delivered", permissions=["change"])
+    def deliver_this_order(self, request, obj):
+        if orders.mark_delivered(Order.objects.filter(pk=obj.pk)):
+            obj.refresh_from_db()  # so the page save doesn't put the old status back
+            self.message_user(request, "Order marked as delivered.")
+        else:
+            self.message_user(request, f"Not changed: order is '{obj.get_status_display()}'.", messages.WARNING)
 
     @display(description="Status", ordering="status", label={
         "pending": "info", "paid": "warning", "processing": "info", "delivered": "success",
